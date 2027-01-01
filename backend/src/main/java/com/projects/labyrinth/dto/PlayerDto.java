@@ -11,4 +11,5 @@ public class PlayerDto {
     private Long id;
     private String userName;
     private Integer score;
+    private boolean host;
 }
