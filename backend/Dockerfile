@@ -19,4 +19,4 @@ COPY --from=builder --chown=appuser:appuser /build/target/*.jar app.jar
 USER appuser
 EXPOSE 8080
 
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+ENTRYPOINT ["java", "-XX:+UseSerialGC", "-Xms64m", "-Xmx256m", "-XX:MaxMetaspaceSize=128m", "-jar", "/app/app.jar"]
