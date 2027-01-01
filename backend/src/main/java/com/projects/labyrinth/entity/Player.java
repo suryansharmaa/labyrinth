@@ -9,20 +9,29 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-@Table(name = "players")
+@Table(
+    name = "players",
+    uniqueConstraints = @UniqueConstraint(columnNames = {"gameRoomId", "userName"})
+)
 public class Player {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 24)
     private String userName;
 
     @Column(nullable = false)
     private Integer score = 0;
 
+    @Column(nullable = false, unique = true, length = 64)
+    private String playerToken;
+
+    @Column(nullable = false)
+    private boolean host = false;
+
     @ManyToOne
-    @JoinColumn(name = "gameRoomId")
+    @JoinColumn(name = "gameRoomId", nullable = false)
     private GameRoom gameRoom;
 }

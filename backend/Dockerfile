@@ -1,18 +1,22 @@
-# Use an official Java runtime as a parent image
-FROM eclipse-temurin:17-jdk-jammy
+# Stage 1: Build with JDK
+FROM eclipse-temurin:17-jdk-jammy AS builder
+WORKDIR /build
 
-# Set the working directory inside the container
+COPY mvnw pom.xml ./
+COPY .mvn .mvn
+RUN chmod +x ./mvnw && ./mvnw dependency:go-offline -B
+
+COPY src src
+RUN ./mvnw clean package -DskipTests -B
+
+# Stage 2: Minimal non-root JRE runtime
+FROM eclipse-temurin:17-jre-jammy
 WORKDIR /app
 
-# Copy the backend files into the container
-COPY . .
+RUN useradd --system --uid 1001 --create-home appuser
+COPY --from=builder --chown=appuser:appuser /build/target/*.jar app.jar
 
-# Ensure the Maven wrapper is executable and build the project
-RUN chmod +x ./mvnw
-RUN ./mvnw clean package -DskipTests
-
-# Expose the port Spring Boot runs on
+USER appuser
 EXPOSE 8080
 
-# Run the generated .jar file (using a wildcard so you don't have to guess the exact version name)
-CMD ["sh", "-c", "java -jar target/*.jar"]
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]
